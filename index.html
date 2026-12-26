@@ -3,100 +3,368 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>TV Home</title>
 <link rel="icon" href="icon.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    background: #0b0e13; color: #f2f4f7;
-    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    padding: 5vh 5vw; min-height: 100vh;
-  }
-  header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4vh; }
-  h1 { font-size: 2.6vw; font-weight: 600; }
-  #date { font-size: 1.6vw; color: #a4adba; margin-top: .6vh; }
-  #clock { font-size: 6vw; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; }
-  h2 { font-size: 1.5vw; font-weight: 600; color: #a4adba; margin: 0 0 1.5vh 1vw; }
-  .row { display: flex; margin-bottom: 3vh; }
-  .row:last-of-type { margin-bottom: 0; }
-  .tile {
-    flex: 1; height: 16vh; margin: 0 1vw; padding: 1vw 1.6vw;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    background: #171c25; color: #f2f4f7; text-decoration: none;
-    border-radius: 1vw; border: .3vw solid transparent; outline: none;
-    transition: transform .12s, background-color .12s;
-  }
-  .tile b { font-size: 2.3vw; font-weight: 600; }
-  .tile span { font-size: 1.3vw; color: #a4adba; margin-top: .4vh; }
-  .tile i { display: block; width: 3.4vw; height: .5vw; border-radius: .25vw; background: var(--c); margin-bottom: auto; }
-  .tile:focus, .tile:hover { background: #252d3a; border-color: #fff; transform: scale(1.04); }
+  html, body { height: 100%; overflow: hidden; background: #090c12; }
+  body { color: #f3f5f8; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  :focus { outline: none; }
+
+  #glow { position: fixed; top: 0; right: 0; width: 70vw; height: 62vh; background: var(--a, #1f6feb); opacity: .5; transition: background-color .35s; }
+  #photo { position: fixed; top: 0; right: 0; width: 62vw; height: 62vh; background-size: cover; background-position: center; opacity: 0; transition: opacity .35s; }
+  #shade { position: fixed; top: 0; left: 0; width: 100vw; height: 63vh;
+    background: linear-gradient(to top, #090c12 2%, rgba(9,12,18,.15) 60%, rgba(9,12,18,.55)), linear-gradient(to right, #090c12 32%, rgba(9,12,18,.35) 75%, rgba(9,12,18,.2)); }
+
+  header { position: absolute; top: 4vh; left: 4vw; right: 4vw; display: flex; justify-content: space-between; align-items: center; font-size: 1.5vw; }
+  #brand { font-weight: 600; }
+  #status { display: flex; align-items: center; }
+  #status > * { margin-left: 2vw; }
+  #radioNow { color: #8fe3b4; }
+  #clock { font-size: 2.6vw; font-weight: 300; font-variant-numeric: tabular-nums; }
+
+  #hero { position: absolute; top: 14vh; left: 4vw; width: 56vw; height: 27vh; overflow: hidden; }
+  #heroKind { font-size: 1.3vw; color: #c3cad5; }
+  #heroTitle { font-size: 3.4vw; line-height: 1.2; font-weight: 600; margin: .4vh 0 .8vh; max-height: 8.2vw; overflow: hidden; }
+  #heroText { font-size: 1.45vw; line-height: 1.4; color: #c3cad5; max-height: 4.1vw; overflow: hidden; }
+
+  @media (min-aspect-ratio: 18/10) { #heroTitle { font-size: 2.9vw; max-height: 7vw; } #heroText { max-height: 2.05vw; } }
+
+  #rails { position: absolute; top: 42vh; left: 0; right: 0; bottom: 0; overflow: hidden; }
+  #rows { transition: transform .25s; }
+  .rowbox { height: 29vh; }
+  .rowbox h2 { font-size: 1.4vw; font-weight: 600; color: #c3cad5; padding: 0 4vw; height: 5vh; line-height: 5vh; }
+  .row { display: flex; padding: 1vh 4vw; transition: transform .25s; }
+  .card { position: relative; flex: none; width: 17.2vw; height: 20vh; margin-right: 1.2vw; padding: 1.1vw; border: 0; border-radius: .9vw;
+    background-color: var(--c, #1b2230); background-size: cover; background-position: center; color: #fff; font-family: inherit; text-align: left;
+    display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; cursor: pointer; transition: transform .15s; }
+  .card b { font-size: 1.55vw; line-height: 1.2; font-weight: 600; }
+  .card span { font-size: 1.1vw; line-height: 1.3; margin-top: .4vh; color: #e3e7ed; }
+  .card em { position: absolute; top: 1vw; left: 1.1vw; font-style: normal; font-size: .95vw; font-weight: 600; background: rgba(0,0,0,.55); padding: .25vw .6vw; border-radius: .35vw; }
+  .card.news { width: 23vw; }
+  .card.news b { font-size: 1.3vw; max-height: 4.7vw; overflow: hidden; }
+  .card.photo:before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgba(5,7,11,.95) 25%, rgba(5,7,11,.25)); }
+  .card.photo b, .card.photo span { position: relative; }
+  .card.on em { background: #1c7c4a; }
+  .card.sel, .card:hover { box-shadow: 0 0 0 .28vw #fff; transform: scale(1.05); z-index: 2; }
+
+  .layer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #05070b; z-index: 10; display: none; }
+  .layer.open { display: block; }
+  .bar { height: 8vh; padding: 0 3vw; display: flex; align-items: center; justify-content: space-between; font-size: 1.4vw; }
+  .bar span { color: #b4bcc8; font-size: 1.2vw; }
+  #screen { width: 100vw; height: 92vh; background: #000; }
+  #screen iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #story { padding: 6vh 8vw; }
+  #story img { float: right; width: 34vw; max-height: 52vh; object-fit: cover; border-radius: .9vw; margin: 0 0 3vh 4vw; }
+  #story p { font-size: 1.3vw; color: #b4bcc8; }
+  #story h1 { font-size: 3vw; line-height: 1.2; font-weight: 600; margin: 2vh 0 3vh; }
+  #story div { font-size: 1.8vw; line-height: 1.5; }
+  #cities { padding: 6vh 6vw; }
+  #cities h1 { font-size: 2.6vw; font-weight: 600; margin-bottom: 4vh; }
+  #cityGrid { display: flex; flex-wrap: wrap; }
+  .city { width: 20.5vw; height: 11vh; margin: 0 1.2vw 2.2vh 0; border: 0; border-radius: .8vw; background: #1b2230; color: #fff; font: 600 1.5vw "Segoe UI", Roboto, Arial, sans-serif; cursor: pointer; }
+  .city:focus, .city:hover { box-shadow: 0 0 0 .28vw #fff; background: #2a3448; }
 </style>
 </head>
 <body>
+<div id="glow"></div><div id="photo"></div><div id="shade"></div>
+
 <header>
-  <div><h1 id="hello">Hello</h1><p id="date"></p></div>
-  <div id="clock"></div>
+  <div id="brand">TV Home</div>
+  <div id="status"><span id="radioNow"></span><span id="wxNow"></span><span id="date"></span><span id="clock"></span></div>
 </header>
 
-<h2>Search and watch</h2>
-<div class="row">
-  <a class="tile" style="--c:#4c8dff" href="https://www.google.com/"><i></i><b>Google</b><span>Search the web</span></a>
-  <a class="tile" style="--c:#ff4545" href="https://www.youtube.com/"><i></i><b>YouTube</b><span>Videos and music</span></a>
-</div>
+<section id="hero"><p id="heroKind"></p><h1 id="heroTitle"></h1><p id="heroText"></p></section>
+<main id="rails"><div id="rows"></div></main>
 
-<h2>News</h2>
-<div class="row">
-  <a class="tile" style="--c:#35c28b" href="https://news.google.com/"><i></i><b>Google News</b><span>Top stories</span></a>
-  <a class="tile" style="--c:#e8574e" href="https://www.bbc.com/news"><i></i><b>BBC News</b><span>World news</span></a>
-  <a class="tile" style="--c:#f2a93b" href="https://www.aljazeera.com/"><i></i><b>Al Jazeera</b><span>World and Middle East</span></a>
+<div class="layer" id="player" tabindex="-1">
+  <div class="bar"><b id="playName"></b><span>Left / Right: change channel &nbsp; OK: pause &nbsp; Back: close</span></div>
+  <div id="screen"></div>
 </div>
-
-<h2>More</h2>
-<div class="row">
-  <a class="tile" style="--c:#45b8e6" href="https://weather.com/"><i></i><b>Weather</b><span>Local forecast</span></a>
-  <a class="tile" style="--c:#8bc34a" href="https://www.bbc.com/sport"><i></i><b>Sports</b><span>Scores and news</span></a>
-  <a class="tile" style="--c:#b07cf0" href="https://music.youtube.com/"><i></i><b>Music</b><span>YouTube Music</span></a>
+<div class="layer" id="reader" tabindex="-1">
+  <div class="bar"><b>Headlines</b><span>Left / Right: more stories &nbsp; Back: close</span></div>
+  <article id="story"></article>
 </div>
+<div class="layer" id="picker" tabindex="-1">
+  <div id="cities"><h1>Choose your city</h1><div id="cityGrid"></div></div>
+</div>
+<audio id="audio" preload="none"></audio>
 
 <script>
 (function () {
-  function two(n) { return (n < 10 ? '0' : '') + n; }
-  function tick() {
-    var d = new Date(), h = d.getHours();
-    document.getElementById('clock').textContent = two(h) + ':' + two(d.getMinutes());
-    document.getElementById('hello').textContent =
-      h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    document.getElementById('date').textContent =
-      d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  'use strict';
+
+  /* ---------- Edit these lists to change the app ---------- */
+  /* A channel's live stream is found by its id. Add video only when that fails; it needs updating if the stream is restarted. */
+  var LIVE = [
+    { name: 'Al Jazeera English', text: 'World news, live', id: 'UCNye-wNBqNL5ZzHSJj3l8Bg', color: '#b9770e' },
+    { name: 'الجزيرة', text: 'Al Jazeera Arabic, live', id: 'UCfiwzLy-8yKzIbsmZTzxDgw', video: 'FelGGahCbS8', color: '#96600c' },
+    { name: 'العربية', text: 'Al Arabiya, live', id: 'UCahpxixMCwoANAftn6IxkTg', color: '#a8410f' },
+    { name: 'Sky News', text: 'Breaking news from the UK', id: 'UCoMdktPbSTixAyNGwb-UYkQ', video: '53SxFKpbKDE', color: '#a01220' },
+    { name: 'France 24', text: 'International news in English', id: 'UCQfwfsi5VrQ8yKZ-UWmAEFg', color: '#0b6a96' },
+    { name: 'DW News', text: 'News from Germany and the world', id: 'UCknLrEdhRCp1aegoMqRaCZg', color: '#123f8c' },
+    { name: 'TRT World', text: 'International news from Türkiye', id: 'UC7fWeaHhqgM4Ry-RMpM2YYw', color: '#0c6b73' }
+  ];
+  var FEEDS = [
+    { source: 'DW', url: 'https://rss.dw.com/rdf/rss-en-world', color: '#17386e' },
+    { source: 'The New York Times', url: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml', color: '#30343c' }
+  ];
+  var RADIO = [
+    { name: 'BBC World Service', text: 'News and stories', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', color: '#7c1d2b' },
+    { name: 'Radio Paradise', text: 'Eclectic mix', url: 'https://stream.radioparadise.com/mp3-128', color: '#5a3a92' },
+    { name: 'Radio Paradise Mellow', text: 'Slower and softer', url: 'https://stream.radioparadise.com/mellow-128', color: '#3b4a94' },
+    { name: 'Groove Salad', text: 'Chilled beats, SomaFM', url: 'https://ice1.somafm.com/groovesalad-128-mp3', color: '#2b6b45' },
+    { name: 'Lush', text: 'Mellow vocals, SomaFM', url: 'https://ice1.somafm.com/lush-128-mp3', color: '#8a2f66' }
+  ];
+  var SITES = [
+    { name: 'YouTube', text: 'youtube.com', url: 'https://www.youtube.com/', color: '#9b1c1c' },
+    { name: 'Google', text: 'google.com', url: 'https://www.google.com/', color: '#24519e' },
+    { name: 'BBC Sport', text: 'bbc.com/sport', url: 'https://www.bbc.com/sport', color: '#7a5c00' },
+    { name: 'YouTube Music', text: 'music.youtube.com', url: 'https://music.youtube.com/', color: '#7d2348' }
+  ];
+  var CITIES = [
+    ['Riyadh', 24.71, 46.68], ['Jeddah', 21.49, 39.19], ['Dammam', 26.43, 50.10], ['Dubai', 25.20, 55.27],
+    ['Abu Dhabi', 24.45, 54.38], ['Sharjah', 25.35, 55.42], ['Doha', 25.29, 51.53], ['Kuwait City', 29.38, 47.99],
+    ['Manama', 26.23, 50.59], ['Muscat', 23.59, 58.41], ['Sanaa', 15.37, 44.19], ['Aden', 12.79, 45.02],
+    ['Cairo', 30.04, 31.24], ['Amman', 31.95, 35.93], ['Beirut', 33.89, 35.50], ['Baghdad', 33.31, 44.37],
+    ['Khartoum', 15.50, 32.56], ['Istanbul', 41.01, 28.98], ['London', 51.51, -0.13], ['New York', 40.71, -74.01]
+  ];
+  /* -------------------------------------------------------- */
+
+  function $(id) { return document.getElementById(id); }
+  function make(tag, text) { var e = document.createElement(tag); if (text) e.textContent = text; return e; }
+  function load(url, ok, fail) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url); x.timeout = 15000;
+    x.onload = function () { if (x.status === 200) ok(x); else fail(); };
+    x.onerror = x.ontimeout = fail;
+    x.send();
   }
-  tick(); setInterval(tick, 5000);
+  function cssUrl(u) { return 'url(' + JSON.stringify(u) + ')'; }
 
-  var rows = [].map.call(document.querySelectorAll('.row'), function (r) {
-    return [].slice.call(r.querySelectorAll('.tile'));
+  /* Rows and cards */
+  var rows = {}, order = [], rowIndex = 0, lastCard = null;
+  function addRow(key, title) {
+    var box = make('section'), row = make('div');
+    box.className = 'rowbox'; row.className = 'row';
+    box.appendChild(make('h2', title)); box.appendChild(row); $('rows').appendChild(box);
+    rows[key] = row; order.push(row);
+  }
+  function card(o) {
+    var c = make('button');
+    c.className = 'card ' + (o.cls || '');
+    c.style.setProperty('--c', o.color || '#1b2230');
+    if (o.tag) c.appendChild(make('em', o.tag));
+    c.appendChild(make('b', o.name));
+    if (o.text) c.appendChild(make('span', o.text));
+    if (o.image) { c.className += ' photo'; c.style.backgroundImage = cssUrl(o.image); }
+    c.info = o; c.onclick = function () { select(c); o.go(c); };
+    return c;
+  }
+  function fill(key, items) {
+    var row = rows[key], had = row.contains(document.activeElement), at = [].indexOf.call(row.children, document.activeElement);
+    while (row.firstChild) row.removeChild(row.firstChild);
+    items.forEach(function (o) { row.appendChild(card(o)); });
+    if (!layer && (had || (lastCard && !document.contains(lastCard) && order[rowIndex] === row)))
+      select(row.children[Math.min(Math.max(at, 0), row.children.length - 1)]);
+  }
+  function hero(o) {
+    $('heroKind').textContent = o.kind; $('heroTitle').textContent = o.title || o.name; $('heroText').textContent = o.long || o.text || '';
+    $('glow').style.setProperty('--a', o.color || '#1b2230');
+    if (o.image) $('photo').style.backgroundImage = cssUrl(o.image);
+    $('photo').style.opacity = o.image ? .8 : 0;
+  }
+  function select(c) {
+    if (!c) return;
+    var row = c.parentNode; rowIndex = order.indexOf(row);
+    if (lastCard) lastCard.classList.remove('sel');
+    lastCard = row.last = c; c.classList.add('sel');
+    c.focus({ preventScroll: true });
+    $('rails').scrollTop = 0; $('rails').scrollLeft = 0;
+    var vw = window.innerWidth / 100, over = c.offsetLeft + c.offsetWidth - 92 * vw;
+    var shift = Math.max(0, over); row.style.transform = 'translateX(' + (-shift) + 'px)';
+    var box = row.parentNode, max = Math.max(0, $('rows').offsetHeight - $('rails').clientHeight);
+    $('rows').style.transform = 'translateY(' + (-Math.min(box.offsetTop, max)) + 'px)';
+    hero(c.info);
+  }
+
+  /* Full-screen layers. Each adds one history entry, so Back closes it. */
+  var layer = null, onKey = null, onClose = null;
+  function open(name, keys, close) {
+    layer = $(name); layer.className = 'layer open'; onKey = keys; onClose = close;
+    history.pushState({ layer: name }, ''); layer.focus();
+  }
+  window.addEventListener('popstate', function () {
+    if (!layer) return;
+    layer.className = 'layer'; var f = onClose; layer = onKey = onClose = null;
+    if (f) f();
+    select(lastCard && document.contains(lastCard) ? lastCard : order[rowIndex].children[0]);
   });
-  rows[0][0].focus();
 
+  /* Live TV */
+  var channel = 0, frame = null, paused = false;
+  function tune(i) {
+    channel = (i + LIVE.length) % LIVE.length; paused = false;
+    $('playName').textContent = LIVE[channel].name;
+    if (frame) $('screen').removeChild(frame);
+    frame = make('iframe');
+    frame.allow = 'autoplay; encrypted-media; fullscreen';
+    frame.title = LIVE[channel].name;
+    frame.src = 'https://www.youtube.com/embed/' + (LIVE[channel].video ? LIVE[channel].video + '?' : 'live_stream?channel=' + LIVE[channel].id + '&') + 'autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    $('screen').appendChild(frame);
+  }
+  function watch(i) {
+    stopRadio(); tune(i);
+    open('player', function (k) {
+      if (k === 37) tune(channel - 1);
+      if (k === 39) tune(channel + 1);
+      if (k === 13 && frame) {
+        paused = !paused;
+        frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: paused ? 'pauseVideo' : 'playVideo', args: [] }), 'https://www.youtube.com');
+      }
+    }, function () { if (frame) { $('screen').removeChild(frame); frame = null; } });
+  }
+  /* Keep the remote's keys on this page rather than inside the video frame. */
+  setInterval(function () { if (frame && document.activeElement === frame) $('player').focus(); }, 500);
+
+  /* Headlines */
+  var stories = [];
+  function showStory(i) {
+    var s = stories[i], a = $('story');
+    while (a.firstChild) a.removeChild(a.firstChild);
+    if (s.image) { var im = make('img'); im.alt = ''; im.src = s.image; a.appendChild(im); }
+    a.appendChild(make('p', s.source + (s.when ? '  |  ' + s.when : '')));
+    a.appendChild(make('h1', s.title)); a.appendChild(make('div', s.body));
+  }
+  function read(i) {
+    showStory(i);
+    open('reader', function (k) {
+      if (k === 37 || k === 39) { i = (i + (k === 39 ? 1 : -1) + stories.length) % stories.length; showStory(i); }
+    });
+  }
+  function parseFeed(feed, doc) {
+    return [].slice.call(doc.getElementsByTagName('item'), 0, 8).map(function (it) {
+      function get(n) { var e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; }
+      var plain = new DOMParser().parseFromString(get('description'), 'text/html').body.textContent.trim();
+      var m = it.getElementsByTagName('media:content')[0], img = m ? m.getAttribute('url') : '', d = new Date(get('pubDate') || get('dc:date'));
+      return { title: get('title'), body: plain, source: feed.source, color: feed.color,
+        image: /^https:\/\//.test(img || '') ? img : '',
+        when: isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
+    }).filter(function (s) { return s.title; });
+  }
+  function news() {
+    var got = [], left = FEEDS.length;
+    function done() {
+      if (--left) return;
+      var mixed = [];
+      for (var i = 0; i < 8; i++) got.forEach(function (list) { if (list && list[i]) mixed.push(list[i]); });
+      if (mixed.length && !(layer && layer.id === 'reader')) stories = mixed;
+      if (!stories.length) { fill('news', [{ kind: 'Headlines', name: 'Headlines unavailable', text: 'Press OK to try again', go: news }]); return; }
+      if (mixed.length && !(layer && layer.id === 'reader')) fill('news', stories.map(function (s, i) {
+        return { cls: 'news', kind: 'Headlines from ' + s.source, name: s.title, long: s.body, text: s.source, image: s.image, color: s.color, go: function () { read(i); } };
+      }));
+    }
+    FEEDS.forEach(function (f, i) {
+      load(f.url, function (x) {
+        try { got[i] = parseFeed(f, new DOMParser().parseFromString(x.responseText, 'text/xml')); } catch (e) {}
+        done();
+      }, done);
+    });
+  }
+
+  /* Weather */
+  function saved() { try { return JSON.parse(localStorage.getItem('city')); } catch (e) { return null; } }
+  var city = saved();
+  function sky(c) {
+    return c === 0 ? 'Clear' : c < 3 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c < 50 ? 'Fog' : c < 58 ? 'Drizzle' : c < 68 ? 'Rain' :
+      c < 78 ? 'Snow' : c < 83 ? 'Showers' : c < 87 ? 'Snow showers' : 'Thunderstorms';
+  }
+  function pickCity() {
+    var cells = [].slice.call($('cityGrid').children);
+    open('picker', function (k) {
+      var i = cells.indexOf(document.activeElement), n = i < 0 ? 0 : i + (k === 37 ? -1 : k === 39 ? 1 : k === 38 ? -4 : k === 40 ? 4 : 0);
+      if (k === 13 && i >= 0) cells[i].click(); else if (cells[n]) cells[n].focus();
+    });
+    cells[0].focus();
+  }
+  function weather() {
+    if (!city) {
+      $('wxNow').textContent = '';
+      fill('weather', [{ kind: 'Weather', name: 'Choose your city', text: 'See the local forecast', color: '#1d5f8a', go: pickCity }]);
+      return;
+    }
+    load('https://api.open-meteo.com/v1/forecast?latitude=' + city[1] + '&longitude=' + city[2] +
+      '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto', function (x) {
+      var w = JSON.parse(x.responseText), now = Math.round(w.current.temperature_2m) + '°C';
+      $('wxNow').textContent = city[0] + ' ' + now;
+      var list = [{ kind: 'Weather', name: city[0] + ' ' + now, text: sky(w.current.weather_code), long: sky(w.current.weather_code) + ' now. Press OK to change city.', color: '#1d5f8a', go: pickCity }];
+      w.daily.time.forEach(function (t, i) {
+        var day = i === 0 ? 'Today' : new Date(t + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' });
+        var hi = Math.round(w.daily.temperature_2m_max[i]), lo = Math.round(w.daily.temperature_2m_min[i]);
+        list.push({ kind: 'Weather in ' + city[0], name: day, text: hi + '° / ' + lo + '°  ' + sky(w.daily.weather_code[i]), color: '#22384d', go: pickCity });
+      });
+      fill('weather', list);
+    }, function () {
+      fill('weather', [{ kind: 'Weather', name: city[0], text: 'Forecast unavailable. OK to change city', color: '#1d5f8a', go: pickCity }]);
+    });
+  }
+  CITIES.forEach(function (c) {
+    var b = make('button', c[0]); b.className = 'city';
+    b.onclick = function () { city = c; try { localStorage.setItem('city', JSON.stringify(c)); } catch (e) {} weather(); history.back(); };
+    $('cityGrid').appendChild(b);
+  });
+
+  /* Radio keeps playing while you browse */
+  var audio = $('audio'), station = -1;
+  function mark(text) {
+    [].forEach.call(rows.radio.children, function (c, i) {
+      c.classList[i === station ? 'add' : 'remove']('on'); c.querySelector('em').textContent = i === station ? text : 'Radio';
+    });
+    $('radioNow').textContent = station < 0 ? '' : RADIO[station].name + ': ' + text.toLowerCase();
+  }
+  function stopRadio() { station = -1; audio.pause(); audio.removeAttribute('src'); audio.load(); mark(''); }
+  function play(i) {
+    if (station === i) { stopRadio(); return; }
+    station = i; audio.src = RADIO[i].url; mark('Connecting');
+    var p = audio.play(); if (p && p.catch) p.catch(function (e) { if (station === i && e.name !== 'AbortError') mark('Unavailable'); });
+  }
+  audio.addEventListener('playing', function () { if (station >= 0) mark('Playing'); });
+  audio.addEventListener('error', function () { if (station >= 0) mark('Unavailable'); });
+
+  /* Remote control */
   document.addEventListener('keydown', function (e) {
-    var k = e.keyCode;
+    var k = e.keyCode, back = k === 8 || k === 27 || k === 461 || k === 10009;
+    if (layer) {
+      if (back) { e.preventDefault(); history.back(); }
+      else if (k === 13 || (k >= 37 && k <= 40)) { e.preventDefault(); if (!e.repeat) onKey(k); }
+      return;
+    }
+    if (k === 13 && lastCard && document.activeElement !== lastCard) { e.preventDefault(); lastCard.click(); return; }
     if (k < 37 || k > 40) return;
     e.preventDefault();
-    var r = 0, c = 0, found = false;
-    rows.forEach(function (row, i) {
-      var j = row.indexOf(document.activeElement);
-      if (j >= 0) { r = i; c = j; found = true; }
-    });
-    if (!found) { rows[0][0].focus(); return; }
-    if (k === 37) c = Math.max(0, c - 1);
-    if (k === 39) c = Math.min(rows[r].length - 1, c + 1);
-    if (k === 38 || k === 40) {
-      var n = r + (k === 40 ? 1 : -1);
-      if (n < 0 || n >= rows.length) return;
-      c = Math.round(c * (rows[n].length - 1) / (rows[r].length - 1));
-      r = n;
-    }
-    rows[r][c].focus();
+    var row = order[rowIndex], cards = [].slice.call(row.children), i = cards.indexOf(lastCard);
+    if (i < 0) { select(row.last && document.contains(row.last) ? row.last : cards[0]); return; }
+    if (k === 37 || k === 39) { select(cards[i + (k === 39 ? 1 : -1)]); return; }
+    var next = order[rowIndex + (k === 40 ? 1 : -1)];
+    if (next) select(next.last && document.contains(next.last) ? next.last : next.children[0]);
   });
+  window.addEventListener('resize', function () { if (!layer) select(lastCard); });
+
+  function tick() {
+    var d = new Date();
+    $('clock').textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('date').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  addRow('live', 'Live TV'); addRow('news', 'Headlines'); addRow('weather', 'Weather'); addRow('radio', 'Radio'); addRow('sites', 'Websites');
+  fill('live', LIVE.map(function (c, i) { return { kind: 'Live TV', name: c.name, text: c.text, tag: 'Live', color: c.color, go: function () { watch(i); } }; }));
+  fill('news', [{ kind: 'Headlines', name: 'Loading headlines', go: function () {} }]);
+  fill('radio', RADIO.map(function (r, i) { return { kind: 'Radio', name: r.name, text: r.text, long: r.text + '. Press OK to play or stop.', tag: 'Radio', color: r.color, go: function () { play(i); } }; }));
+  fill('sites', SITES.map(function (s) { return { kind: 'Opens a website', name: s.name, text: s.text, color: s.color, go: function () { location.href = s.url; } }; }));
+  tick(); setInterval(tick, 5000);
+  weather(); news(); setInterval(weather, 900000); setInterval(news, 900000);
+  select(rows.live.children[0]);
 })();
 </script>
 </body>

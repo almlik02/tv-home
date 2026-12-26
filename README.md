@@ -2,19 +2,22 @@
 
 A dark home screen for a TV web browser, made to be used with a remote control.
 
-- Arrow keys move between tiles, OK opens one, Back returns.
-- One self-contained page: no build step, no tracking, no external scripts.
+- **Live TV:** news channels, played with YouTube's embedded player
+- **Headlines:** summaries from the public RSS feeds of DW and The New York Times
+- **Weather:** five-day forecast from Open-Meteo for the city you choose
+- **Radio:** keeps playing while you browse
+- **Websites:** shortcuts that open outside the app
 
-## Change the tiles
+Arrow keys move, OK opens or pauses, Left and Right change channel, Back closes.
 
-Each tile is one line in `index.html`:
+## Change the content
 
-```html
-<a class="tile" style="--c:#4c8dff" href="https://www.google.com/"><i></i><b>Google</b><span>Search the web</span></a>
-```
+Everything is in `index.html`. Edit the `LIVE`, `FEEDS`, `RADIO`, `SITES` and `CITIES` lists near the top of the script.
 
-Change `href` (address), the text in `<b>` (name) and `<span>` (description), or `--c` (accent color).
+If a live channel says it is unavailable, its stream was probably restarted. Update its `video` value with the ID from the channel's current live video.
+
+The chosen city is saved only in the TV's browser.
 
 ## Publish
 
-In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
+The page is served by GitHub Pages from the `main` branch. Changes go live a minute or so after they are committed.
