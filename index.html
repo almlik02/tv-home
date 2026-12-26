@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Home</title>
+<link rel="icon" href="icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0b0e13; color: #f2f4f7;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: 5vh 5vw; min-height: 100vh;
+  }
+  header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4vh; }
+  h1 { font-size: 2.6vw; font-weight: 600; }
+  #date { font-size: 1.6vw; color: #a4adba; margin-top: .6vh; }
+  #clock { font-size: 6vw; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; }
+  h2 { font-size: 1.5vw; font-weight: 600; color: #a4adba; margin: 0 0 1.5vh 1vw; }
+  .row { display: flex; margin-bottom: 3vh; }
+  .row:last-of-type { margin-bottom: 0; }
+  .tile {
+    flex: 1; height: 16vh; margin: 0 1vw; padding: 1vw 1.6vw;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    background: #171c25; color: #f2f4f7; text-decoration: none;
+    border-radius: 1vw; border: .3vw solid transparent; outline: none;
+    transition: transform .12s, background-color .12s;
+  }
+  .tile b { font-size: 2.3vw; font-weight: 600; }
+  .tile span { font-size: 1.3vw; color: #a4adba; margin-top: .4vh; }
+  .tile i { display: block; width: 3.4vw; height: .5vw; border-radius: .25vw; background: var(--c); margin-bottom: auto; }
+  .tile:focus, .tile:hover { background: #252d3a; border-color: #fff; transform: scale(1.04); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="hello">Hello</h1><p id="date"></p></div>
+  <div id="clock"></div>
+</header>
+
+<h2>Search and watch</h2>
+<div class="row">
+  <a class="tile" style="--c:#4c8dff" href="https://www.google.com/"><i></i><b>Google</b><span>Search the web</span></a>
+  <a class="tile" style="--c:#ff4545" href="https://www.youtube.com/"><i></i><b>YouTube</b><span>Videos and music</span></a>
+</div>
+
+<h2>News</h2>
+<div class="row">
+  <a class="tile" style="--c:#35c28b" href="https://news.google.com/"><i></i><b>Google News</b><span>Top stories</span></a>
+  <a class="tile" style="--c:#e8574e" href="https://www.bbc.com/news"><i></i><b>BBC News</b><span>World news</span></a>
+  <a class="tile" style="--c:#f2a93b" href="https://www.aljazeera.com/"><i></i><b>Al Jazeera</b><span>World and Middle East</span></a>
+</div>
+
+<h2>More</h2>
+<div class="row">
+  <a class="tile" style="--c:#45b8e6" href="https://weather.com/"><i></i><b>Weather</b><span>Local forecast</span></a>
+  <a class="tile" style="--c:#8bc34a" href="https://www.bbc.com/sport"><i></i><b>Sports</b><span>Scores and news</span></a>
+  <a class="tile" style="--c:#b07cf0" href="https://music.youtube.com/"><i></i><b>Music</b><span>YouTube Music</span></a>
+</div>
+
+<script>
+(function () {
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var d = new Date(), h = d.getHours();
+    document.getElementById('clock').textContent = two(h) + ':' + two(d.getMinutes());
+    document.getElementById('hello').textContent =
+      h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('date').textContent =
+      d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  tick(); setInterval(tick, 5000);
+
+  var rows = [].map.call(document.querySelectorAll('.row'), function (r) {
+    return [].slice.call(r.querySelectorAll('.tile'));
+  });
+  rows[0][0].focus();
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k < 37 || k > 40) return;
+    e.preventDefault();
+    var r = 0, c = 0, found = false;
+    rows.forEach(function (row, i) {
+      var j = row.indexOf(document.activeElement);
+      if (j >= 0) { r = i; c = j; found = true; }
+    });
+    if (!found) { rows[0][0].focus(); return; }
+    if (k === 37) c = Math.max(0, c - 1);
+    if (k === 39) c = Math.min(rows[r].length - 1, c + 1);
+    if (k === 38 || k === 40) {
+      var n = r + (k === 40 ? 1 : -1);
+      if (n < 0 || n >= rows.length) return;
+      c = Math.round(c * (rows[n].length - 1) / (rows[r].length - 1));
+      r = n;
+    }
+    rows[r][c].focus();
+  });
+})();
+</script>
+</body>
+</html>
